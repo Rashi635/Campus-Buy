@@ -1,0 +1,69 @@
+Pratik
+
+after render check eye option
+gloabally- ui consistent +responsive +same color pannel + all devices
+    //
+    dummy page
+    1-logo change and name
+    2-images background same
+    3-banner par vdo(hold)
+    4-get started + images par click karne se top se page open hona chaiye
+    5-change the floting image + its content
+    6- save all static images to clooudnary and save
+    7-change logo usl acc to login logout
+    //
+    login page
+    1-change image
+    2-login button cursor-pointer and onlick clour change and unclicable
+    3- after successfull login remove alert and show message same as feedback
+    4-forget password
+    //
+    register page
+      1-sign up button cursor-pointer and onlick clour change and unclicable
+     //
+     otp page
+     1-change div size
+    //
+    home page
+    1- header section mai mssg icon ka size chota karna+change
+    2- remove buy and sell market place
+    3- maan hu tu bg image dhek lio 
+    4-filter apne hisabh se badiya bana lio
+    //
+    adjust chat box according to header
+    //feeback
+    1-change placeholder and text
+    2-change rating
+    //
+    profile
+    1- set box
+    2- adjust page
+    
+Ankush
+   login page
+      1-handel forget password(future)
+      
+   otp page
+   1-resend option after 1 min
+
+   home page
+   1-images ko sahi karna ek arrow dalna ->
+   2-contact seller mai whatapp no add karna and whatapp par redirect karna
+   2- filter otions (low to high and text based)
+   4- delete button
+   5-contact seller par click karne se seller ki profile show ho
+   sell page
+   1-resirt only image ansd throw error to other file
+   2- when product is listed completely then redirect to home
+   3-cursor-pointer
+   
+   chat page
+   1- profile+show the name of the current looged user who type text+ number
+
+   feeback page
+   1-submit feeback par click karne se btn unlick ho jaye
+
+   profile
+   1-fix karna (readbale )
+   2- whatappno show _ additable
+   
