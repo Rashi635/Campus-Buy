@@ -13,12 +13,20 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: "*",
-    methods: ["GET", "POST", "DELETE"],
+    origin: ['http://localhost:5173', 'http://localhost:5174'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true
   },
 });
 
-app.use(cors());
+// Configure CORS with specific options
+app.use(cors({
+  origin: ['http://localhost:5173', 'http://localhost:5174'], // Allow both dev server ports
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
+}));
 app.use(express.json({ limit: "10mb" }));
 
 connectDB();
@@ -27,6 +35,12 @@ connectDB();
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/feedback", require("./routes/feedbackRoutes"));
 app.use("/api/product", require("./routes/productRoutes"));
+
+// Add this for debugging
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.url}`);
+  next();
+});
 
 // API to get all messages
 app.get("/api/messages", async (req, res) => {
@@ -53,6 +67,7 @@ app.post("/api/messages", async (req, res) => {
 app.delete("/api/messages/:id", async (req, res) => {
   try {
     const message = await Message.findById(req.params.id);
+    const deleteTime = req.query.deleteTime || new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
     if (!message) {
       return res.status(404).json({ error: "Message not found" });
@@ -66,9 +81,15 @@ app.delete("/api/messages/:id", async (req, res) => {
       return res.status(403).json({ error: "Cannot delete message after 1 hour" });
     }
 
+    // Store the message temporarily before deleting
+    const deletedMessageInfo = {
+      id: req.params.id,
+      deleteTime: deleteTime
+    };
+
     await message.deleteOne();
-    io.emit("delete_message", req.params.id); // Notify all clients to delete
-    res.json({ message: "Message deleted successfully" });
+    io.emit("delete_message", req.params.id, deletedMessageInfo); // Notify all clients with delete time
+    res.json({ message: "Message deleted successfully", deleteTime: deleteTime });
   } catch (err) {
     res.status(500).json({ error: "Failed to delete message" });
   }
@@ -90,6 +111,9 @@ io.on("connection", (socket) => {
         text: msg.text,
         sender: msg.sender || "Anonymous",
         replyTo: msg.replyTo || null,
+        senderImage: msg.senderImage || "https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png",
+        whatsappNumber: msg.whatsappNumber || "",
+        deleteTime: msg.deleteTime
       });
       io.emit("receive_message", saved); // Broadcast to all clients
     } catch (err) {
@@ -124,8 +148,14 @@ io.on("connection", (socket) => {
 
       if (now - messageTime > oneHour) return;
 
+      const deleteTime = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      const deletedMessageInfo = {
+        id: id,
+        deleteTime: deleteTime
+      };
+
       await message.deleteOne();
-      io.emit("delete_message", id); // Notify all clients
+      io.emit("delete_message", id, deletedMessageInfo); // Notify all clients with delete time
     } catch (err) {
       console.error("❌ Error deleting message:", err);
     }

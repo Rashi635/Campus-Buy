@@ -1,10 +1,23 @@
 import { useSelector } from 'react-redux';
 
+// Function to get the latest auth token
+export const getAuthToken = () => {
+    // First try to get token from localStorage
+    const token = localStorage.getItem('token');
+    
+    // Check if token is valid format
+    if (token && typeof token === 'string' && token.length > 20) {
+        return token;
+    } else {
+        return null;
+    }
+};
+
 // Selectors for easy access to Redux state
 export const useAuth = () => {
     const { isAuthenticated, token: reduxToken, user } = useSelector(store => store.user);
     const token = reduxToken || localStorage.getItem('token');
-    return { isAuthenticated, token, user };
+    return { isAuthenticated, token, user, getAuthToken };
 };
 
 export const useUserProfile = () => {
@@ -99,4 +112,4 @@ export const apiRequest = async (endpoint, options = {}) => {
         console.error('API Request failed:', error);
         throw error;
     }
-}; 
+};

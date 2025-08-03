@@ -7,13 +7,16 @@ import { motion } from 'framer-motion';
 
 function Feedback() {
     const [showPopup, setShowPopup] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const dispatch = useDispatch();
 
     useEffect(() => {
         dispatch(setCurrentPage('feedback'));
     }, [dispatch]);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setIsSubmitting(true);
 
         const form = e.target;
         const name = form.querySelector('#name').value;
@@ -24,6 +27,7 @@ function Feedback() {
 
         if (!rating || !improve.trim()) {
             alert("Please fill all required fields.");
+            setIsSubmitting(false);
             return;
         }
 
@@ -55,9 +59,10 @@ function Feedback() {
         } catch (err) {
             console.error(err);
             alert("Server error");
+        } finally {
+            setIsSubmitting(false);
         }
     };
-
 
     return (
         <div>
@@ -111,8 +116,16 @@ function Feedback() {
                         <textarea required id="improve" rows={3} placeholder="e.g. Add payment gateway, any changes in UI..." className="w-full resize-none mt-1.5 border border-gray-300 rounded px-3 py-2 outline-none" />
                     </div>
 
-                    <button type="submit" className="cursor-pointer w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded">
-                        Submit Feedback
+                    <button 
+                        type="submit" 
+                        disabled={isSubmitting}
+                        className={`cursor-pointer w-full font-medium py-2.5 rounded ${
+                            isSubmitting 
+                                ? 'bg-gray-400 cursor-not-allowed' 
+                                : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                        }`}
+                    >
+                        {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
                     </button>
                 </form>
 

@@ -22,30 +22,29 @@ const UserProfile = () => {
     
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [whatsappError, setWhatsappError] = useState('');
+    const [isSavingWhatsapp, setIsSavingWhatsapp] = useState(false);
+    const [isEditingWhatsapp, setIsEditingWhatsapp] = useState(false);
+    const [tempWhatsapp, setTempWhatsapp] = useState('');
 
     useEffect(() => {
         dispatch(setCurrentPage('profile'));
         
-        // Fetch user profile data
         const fetchUserProfile = async () => {
             try {
                 setLoading(true);
                 const response = await axios.get('http://localhost:5000/api/auth/profile', {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
+                    headers: { Authorization: `Bearer ${token}` }
                 });
                 
                 if (response.data) {
                     setUserData(response.data);
-                    // Also update Redux store
                     dispatch(setProfile(response.data));
                 }
             } catch (error) {
                 console.error('Error fetching profile:', error);
                 setError('Failed to load profile data');
                 
-                // If API fails, try to use data from Redux
                 if (user) {
                     setUserData({
                         name: user.name || '',
@@ -60,54 +59,58 @@ const UserProfile = () => {
             }
         };
         
-        // Only fetch profile data once when component mounts
         fetchUserProfile();
-    }, [dispatch, token]); // Removed user from dependencies
+    }, [dispatch, token]);
 
     const handleImageChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
         
-        // Create a local preview immediately for better UX
         const localPreviewUrl = URL.createObjectURL(file);
-        const tempImage = new Image();
-        
-        // Set a temporary local preview
         setUserData(prev => ({ ...prev, profileImage: localPreviewUrl }));
         
         try {
-            if (loading) return; // Prevent concurrent uploads
+            if (loading) return;
             
-            // Upload to Cloudinary
             const formData = new FormData();
             formData.append('image', file);
             
             setLoading(true);
             setError('');
             
-            console.log('Uploading image to server...');
-            // Upload the image to the server
-            const response = await axios.post('http://localhost:5000/api/auth/upload-image', formData, {
+            const uploadResponse = await axios.post('http://localhost:5000/api/auth/upload-image', formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                     'Authorization': `Bearer ${token}`
                 }
             });
             
-            console.log('Upload response:', response.data);
-            if (response.data && response.data.imageUrl) {
-                // Update the user data with the Cloudinary URL
-                setUserData(prev => ({ ...prev, profileImage: response.data.imageUrl }));
-                console.log('Profile image updated with:', response.data.imageUrl);
+            if (uploadResponse.data && uploadResponse.data.imageUrl) {
+                const newImageUrl = uploadResponse.data.imageUrl;
                 
-                // Also update Redux store with the new image URL
-                dispatch(updateProfileImage(response.data.imageUrl));
+                // Immediately save the new image URL to database
+                const updateResponse = await axios.put('http://localhost:5000/api/auth/update-profile', {
+                    whatsapp: userData.whatsapp,
+                    profileImage: newImageUrl,
+                    branch: userData.branch
+                }, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (updateResponse.data) {
+                    setUserData(prev => ({ ...prev, profileImage: newImageUrl }));
+                    dispatch(setProfile(updateResponse.data.user));
+                    dispatch(updateProfileImage(newImageUrl));
+                    localStorage.setItem('user', JSON.stringify(updateResponse.data.user));
+                }
             }
         } catch (error) {
             console.error('Error uploading image:', error);
             setError('Failed to upload image. Please try again.');
             
-            // Revert to previous image if upload fails
             if (user && user.profileImage) {
                 setUserData(prev => ({ ...prev, profileImage: user.profileImage }));
             }
@@ -117,12 +120,9 @@ const UserProfile = () => {
     };
 
     const handleSaveChanges = async () => {
-        if (loading) return; // Prevent multiple clicks
+        if (loading) return;
         
         try {
-            console.log('Starting save changes process...');
-            console.log('Current userData:', userData);
-            
             setLoading(true);
             setError('');
             
@@ -137,15 +137,9 @@ const UserProfile = () => {
                 }
             });
             
-            console.log('Save response:', response.data);
-            
             if (response.data) {
-                // Update Redux store with the updated user data
                 dispatch(setProfile(response.data.user));
-                
-                // Store user data in localStorage to persist across page refreshes
                 localStorage.setItem('user', JSON.stringify(response.data.user));
-                
                 alert('Profile updated successfully');
             }
         } catch (error) {
@@ -153,17 +147,74 @@ const UserProfile = () => {
             setError(error.response?.data?.message || 'Failed to update profile');
             alert(error.response?.data?.message || 'Failed to update profile');
         } finally {
-            console.log('Save process completed, setting loading to false');
             setLoading(false);
         }
     };
     
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        setUserData(prev => ({
-            ...prev,
-            [name]: value
-        }));
+        setUserData(prev => ({ ...prev, [name]: value }));
+    };
+    
+    const formatBranchName = (branch) => {
+        if (!branch) return 'Not specified';
+        return branch
+            .split(/\s+|-|_/)
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .join(' ');
+    };
+
+    // Function to validate WhatsApp number
+    const validateWhatsappNumber = (number) => {
+        const digitsOnly = number.replace(/\D/g, '');
+        return digitsOnly.length === 10;
+    };
+
+    const handleWhatsappInputChange = async (e) => {
+        const value = e.target.value;
+        const digitsOnly = value.replace(/\D/g, '');
+        
+        setTempWhatsapp(digitsOnly);
+        
+        if (digitsOnly.length === 10) {
+            setWhatsappError('');
+            setIsSavingWhatsapp(true);
+            
+            try {
+                const response = await axios.put('http://localhost:5000/api/auth/update-profile', {
+                    whatsapp: digitsOnly,
+                    profileImage: userData.profileImage,
+                    branch: userData.branch
+                }, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.data) {
+                    setUserData(prev => ({ ...prev, whatsapp: digitsOnly }));
+                    dispatch(setProfile(response.data.user));
+                    localStorage.setItem('user', JSON.stringify(response.data.user));
+                    
+                    setTimeout(() => {
+                        setIsEditingWhatsapp(false);
+                        setIsSavingWhatsapp(false);
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error('Error auto-saving WhatsApp:', error);
+                setWhatsappError('Failed to save WhatsApp number');
+                setIsSavingWhatsapp(false);
+            }
+        } else if (digitsOnly.length > 10) {
+            setTempWhatsapp(digitsOnly.slice(0, 10));
+            setWhatsappError('Maximum 10 digits allowed');
+        } else if (digitsOnly.length > 0) {
+            setWhatsappError(`Enter ${10 - digitsOnly.length} more digit${10 - digitsOnly.length > 1 ? 's' : ''}`);
+        } else {
+            setWhatsappError('');
+        }
     };
 
     return (
@@ -171,7 +222,6 @@ const UserProfile = () => {
             <HomeHeader />
             <div className="min-h-screen bg-gradient-to-r from-[#f9f9f9] to-[#e0e7ff] flex items-center justify-center p-4">
                 <div className="w-full max-w-5xl bg-white/30 backdrop-blur-md shadow-xl rounded-3xl p-4 sm:p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 md:gap-10 transition-all duration-300 border border-gray-200">
-                    {/* Profile Image Card */}
                     <div className="relative w-full md:w-auto flex flex-col items-center">
                         <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 p-1 hover:scale-105 transition-transform duration-300 shadow-xl">
                             <img
@@ -193,7 +243,6 @@ const UserProfile = () => {
                         </label>
                     </div>
 
-                    {/* Info Form */}
                     <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-6 md:mt-0">
                         <div>
                             <label className="block text-gray-700 text-sm sm:text-base font-medium mb-1">Full Name</label>
@@ -205,6 +254,7 @@ const UserProfile = () => {
                                 className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 shadow-sm"
                             />
                         </div>
+                        
                         <div>
                             <label className="block text-gray-700 text-sm sm:text-base font-medium mb-1">Email</label>
                             <input
@@ -215,48 +265,90 @@ const UserProfile = () => {
                                 className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 shadow-sm"
                             />
                         </div>
+                        
                         <div>
                             <label className="block text-gray-700 text-sm sm:text-base font-medium mb-1">Branch</label>
-                            <input
-                                type="text"
-                                name="branch"
-                                value={userData.branch || ''}
-                                onChange={handleInputChange}
-                                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-400 focus:outline-none bg-white shadow-sm"
-                                placeholder="Enter your branch"
-                            />
+                            <div className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-gray-50 shadow-sm">
+                                <span className="text-gray-800 font-medium">
+                                    {formatBranchName(userData.branch)}
+                                </span>
+                            </div>
                         </div>
+                        
                         <div>
-                            <label className="block text-gray-700 text-sm sm:text-base font-medium mb-1">WhatsApp No</label>
-                            <input
-                                type="text"
-                                name="whatsapp"
-                                value={userData.whatsapp || ''}
-                                onChange={handleInputChange}
-                                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-400 focus:outline-none bg-white shadow-sm"
-                                placeholder="Enter your WhatsApp number"
-                            />
+                            <label className="block text-gray-700 text-sm sm:text-base font-medium mb-1">WhatsApp Number</label>
+                            {!isEditingWhatsapp ? (
+                                <div className="flex items-center gap-2">
+                                    <div className="flex-1 px-4 py-2 rounded-lg border border-gray-300 bg-gray-50 shadow-sm">
+                                        <span className="text-gray-800">
+                                            {userData.whatsapp || 'Not provided'}
+                                        </span>
+                                    </div>
+                                    <button
+                                        onClick={() => {
+                                            setTempWhatsapp(userData.whatsapp || '');
+                                            setIsEditingWhatsapp(true);
+                                            setWhatsappError('');
+                                        }}
+                                        className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors"
+                                    >
+                                        Edit
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            type="text"
+                                            value={tempWhatsapp}
+                                            onChange={handleWhatsappInputChange}
+                                            maxLength="10"
+                                            pattern="[0-9]*"
+                                            inputMode="numeric"
+                                            className={`flex-1 px-4 py-2 rounded-lg border focus:ring-2 focus:outline-none bg-white shadow-sm ${
+                                                whatsappError && !isSavingWhatsapp ? 'border-red-400 focus:ring-red-400' : 
+                                                isSavingWhatsapp ? 'border-green-400 focus:ring-green-400' : 
+                                                'border-indigo-400 focus:ring-indigo-400'
+                                            }`}
+                                            placeholder="Enter 10-digit WhatsApp number"
+                                            disabled={isSavingWhatsapp}
+                                        />
+                                        {isSavingWhatsapp ? (
+                                            <div className="px-3 py-2 bg-green-600 text-white rounded-lg text-sm font-medium">
+                                                ✓ Saved
+                                            </div>
+                                        ) : (
+                                            <button
+                                                onClick={() => {
+                                                    setIsEditingWhatsapp(false);
+                                                    setWhatsappError('');
+                                                }}
+                                                className="px-3 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-colors"
+                                            >
+                                                Cancel
+                                            </button>
+                                        )}
+                                    </div>
+                                    {isSavingWhatsapp && (
+                                        <p className="text-sm text-green-600">✓ WhatsApp number saved automatically</p>
+                                    )}
+                                    {whatsappError && !isSavingWhatsapp && (
+                                        <p className={`text-sm ${whatsappError.includes('Enter') ? 'text-blue-600' : 'text-red-500'}`}>
+                                            {whatsappError}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                         </div>
+                        
                         <div className="col-span-2 text-center mt-4">
                             <button
                                 onClick={handleSaveChanges}
                                 disabled={loading}
                                 className={`px-4 sm:px-6 py-1.5 sm:py-2 ${loading ? 'bg-gray-400 cursor-not-allowed opacity-70' : 'bg-green-600 hover:bg-green-700 cursor-pointer transform hover:scale-105'} text-white rounded-full font-medium shadow-md transition-all duration-300 min-w-[120px] sm:min-w-[150px]`}
                             >
-                                {loading ? (
-                                    <span className="flex items-center justify-center">
-                                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
-                                        Saving...
-                                    </span>
-                                ) : 'Save Changes'}
+                                {loading ? 'Saving...' : 'Save Changes'}
                             </button>
-                            
-                            {error && (
-                                <p className="text-red-500 text-sm mt-2">{error}</p>
-                            )}
                         </div>
                     </div>
                 </div>
@@ -266,3 +358,8 @@ const UserProfile = () => {
 };
 
 export default UserProfile;
+
+// Add this after the image upload success
+setTimeout(() => {
+    handleSaveChanges();
+}, 1000);
