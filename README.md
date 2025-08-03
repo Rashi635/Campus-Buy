@@ -51,7 +51,8 @@ Ankush
    2-contact seller mai whatapp no add karna and whatapp par redirect karna
    2- filter otions (low to high and text based)(done)
    4- delete button(done)
-   5-contact seller par click karne se seller ki profile show ho
+   5-contact seller par click karne se seller ki profile show ho(change it ---product par seller ka nam aur branch show ho bss)
+   
    sell page
    1-resirt only image ansd throw error to other file  (done)
    2- when product is listed completely then redirect to home (done)
