@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { updateProductForm, resetProductForm, setUploadLoading, setUploadError, addMyProduct } from '../utils/productSlice';
 import { setCurrentPage } from '../utils/appSlice';
 import { useAuth } from '../utils/authUtils';
@@ -9,9 +10,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 function ListProductForm() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { productForm, uploadLoading, uploadError } = useSelector(store => store.product);
   const { token } = useAuth();
   const [socket, setSocket] = useState(null);
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+  const [imageError, setImageError] = useState('');
 
   useEffect(() => {
     dispatch(setCurrentPage('sell'));
@@ -24,17 +28,37 @@ function ListProductForm() {
   }, [dispatch]);
 
   const handleImageChange = (e) => {
-    dispatch(updateProductForm({ images: Array.from(e.target.files) }));
+    const files = Array.from(e.target.files);
+    const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    
+    const invalidFiles = files.filter(file => !validImageTypes.includes(file.type));
+    
+    if (invalidFiles.length > 0) {
+      setImageError('Please select only image files (JPG, PNG, JPEG, GIF, WEBP)');
+      dispatch(updateProductForm({ images: [] }));
+      return;
+    }
+    
+    setImageError('');
+    dispatch(updateProductForm({ images: files }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
     if (productForm.images.length === 0) {
-      alert('Please select at least one image.');
+      dispatch(setUploadError('Please select at least one image.'));
       return;
     }
+    
+    if (imageError) {
+      dispatch(setUploadError(imageError));
+      return;
+    }
+    
     dispatch(setUploadLoading(true));
     dispatch(setUploadError(null));
+    
     const formData = new FormData();
     formData.append('title', productForm.title);
     formData.append('description', productForm.description);
@@ -42,9 +66,11 @@ function ListProductForm() {
     formData.append('condition', productForm.condition);
     formData.append('price', productForm.price);
     formData.append('negotiable', productForm.negotiable);
+    
     productForm.images.forEach((img) => {
       formData.append('images', img);
     });
+
     try {
       const res = await fetch('http://localhost:5000/api/product/upload', {
         method: 'POST',
@@ -53,21 +79,28 @@ function ListProductForm() {
         },
         body: formData,
       });
+      
       const data = await res.json();
+      
       if (res.ok) {
-        alert('✅ Product uploaded successfully!');
         dispatch(addMyProduct(data.product));
         if (socket) {
           socket.emit('new_product', data.product);
         }
         dispatch(resetProductForm());
+        
+        // Show success popup and navigate after 3 seconds
+        setShowSuccessPopup(true);
+        setTimeout(() => {
+          setShowSuccessPopup(false);
+          navigate('/home');
+        }, 3000);
+        
       } else {
         dispatch(setUploadError(data.error || data.message || 'Something went wrong.'));
-        alert(data.error || data.message || 'Something went wrong.');
       }
     } catch (err) {
       dispatch(setUploadError('Error submitting form.'));
-      alert('Error submitting form.');
     } finally {
       dispatch(setUploadLoading(false));
     }
@@ -247,19 +280,33 @@ function ListProductForm() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
         >
-          Upload up to 5 images (JPG/PNG)
+          Upload up to 5 images (JPG, PNG, JPEG, GIF, WEBP)
         </motion.p>
+
+        <AnimatePresence>
+          {imageError && (
+            <motion.p
+              className="text-red-500 text-xs sm:text-sm mt-1 sm:mt-2"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+            >
+              {imageError}
+            </motion.p>
+          )}
+        </AnimatePresence>
 
         <motion.button
           type="submit"
-          disabled={uploadLoading}
+          disabled={uploadLoading || !!imageError}
           className={`w-full font-medium py-2 sm:py-2.5 rounded mt-3 sm:mt-4 text-sm sm:text-base ${
-            uploadLoading
+            uploadLoading || imageError
               ? 'bg-gray-400 cursor-not-allowed'
               : 'bg-indigo-600 hover:bg-indigo-700 text-white'
           }`}
-          whileHover={!uploadLoading ? { scale: 1.05, backgroundColor: "#4338ca" } : {}}
-          whileTap={!uploadLoading ? { scale: 0.98 } : {}}
+          whileHover={!(uploadLoading || imageError) ? { scale: 1.05, backgroundColor: "#4338ca" } : {}}
+          whileTap={!(uploadLoading || imageError) ? { scale: 0.98 } : {}}
           initial={{ opacity: 0.7 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
@@ -281,6 +328,29 @@ function ListProductForm() {
           )}
         </AnimatePresence>
       </motion.form>
+
+      {/* Success Popup */}
+      <AnimatePresence>
+        {showSuccessPopup && (
+          <motion.div
+            className="fixed inset-0 flex items-center justify-center bg-black/30 z-50"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="bg-white p-6 rounded-lg shadow-xl text-center border border-green-300 max-w-xs"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+            >
+              <div className="text-green-500 text-4xl mb-2">✅</div>
+              <h3 className="text-lg font-semibold text-gray-800">Success!</h3>
+              <p className="text-sm text-gray-600 mt-1">Product uploaded successfully!</p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

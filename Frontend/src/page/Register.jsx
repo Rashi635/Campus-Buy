@@ -46,7 +46,9 @@ function Register() {
                 body: JSON.stringify({
                     email: registerForm.email,
                     name: registerForm.name,
-                    password: registerForm.password
+                    password: registerForm.password,
+                    branch: registerForm.branch,
+                    whatsapp: registerForm.whatsapp
                 })
             });
 
@@ -54,7 +56,9 @@ function Register() {
             if (res.ok) {
                 dispatch(setOtpData({ 
                     email: registerForm.email, 
-                    password: registerForm.password 
+                    password: registerForm.password,
+                    branch: registerForm.branch,
+                    whatsapp: registerForm.whatsapp
                 }));
                 navigate("/otp");
             } else {

@@ -18,7 +18,7 @@ const transporter = nodemailer.createTransport({
 
 // ✅ Send OTP
 exports.sendOtp = async (req, res) => {
-  const { email, name, password } = req.body;
+  const { email, name, password, branch, whatsapp } = req.body;
 
   if (!email.endsWith("@nitkkr.ac.in")) {
     return res.status(400).json({ message: "Only NITKKR emails allowed" });
@@ -35,7 +35,7 @@ exports.sendOtp = async (req, res) => {
   // Store in TempUser collection
   await TempUser.findOneAndUpdate(
     { email },
-    { email, name, password, otp, otpExpires },
+    { email, name, password, branch, whatsapp, otp, otpExpires },
     { upsert: true, new: true }
   );
 
@@ -75,6 +75,8 @@ exports.verifyOtp = async (req, res) => {
     name: tempUser.name,
     email: tempUser.email,
     password: hashedPassword,
+    branch: tempUser.branch || '',
+    whatsapp: tempUser.whatsapp || '',
   });
 
   await newUser.save();
