@@ -83,6 +83,7 @@ app.get("/", (req, res) => {
 io.on("connection", (socket) => {
   console.log("🟢 User connected:", socket.id);
 
+  // Message events
   socket.on("send_message", async (msg) => {
     try {
       const saved = await Message.create({
@@ -94,6 +95,22 @@ io.on("connection", (socket) => {
     } catch (err) {
       console.error("❌ Error saving message:", err);
     }
+  });
+  
+  // Product events
+  socket.on("new_product", (product) => {
+    console.log("📦 New product received via socket:", product.title);
+    io.emit("new_product", product); // Broadcast to all clients
+  });
+  
+  socket.on("update_product", (product) => {
+    console.log("🔄 Product update received via socket:", product._id);
+    io.emit("update_product", product); // Broadcast to all clients
+  });
+  
+  socket.on("delete_product", (productId) => {
+    console.log("🗑️ Product delete received via socket:", productId);
+    io.emit("delete_product", productId); // Broadcast to all clients
   });
 
   socket.on("delete_message", async (id) => {
