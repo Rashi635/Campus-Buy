@@ -25,6 +25,7 @@ const HomeHeader = () => {
   const navItems = [
     { name: "Home", path: "/home" },
     { name: "Sell Now", path: "/sell" },
+    { name: "History", path: "/history" },
     { name: "Feedback", path: "/feedback" },
   ];
 
@@ -201,7 +202,7 @@ const HomeHeader = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
-                className="fixed right-4 sm:right-16 top-16 w-[90vw] sm:w-[70vw] md:w-96 max-h-[70vh] sm:max-h-[32rem] bg-white border border-gray-300 rounded-xl shadow-lg z-50 flex flex-col overflow-hidden"
+                className="fixed right-4 sm:right-16 top-16 w-[90vw] sm:w-[70vw] md:w-[400px] h-[80vh] bg-white border border-gray-300 rounded-xl shadow-lg z-50 flex flex-col overflow-hidden"
               >
                 <div className="p-2 border-b border-gray-200">
                   <h3 className="font-medium text-indigo-700">Messages</h3>

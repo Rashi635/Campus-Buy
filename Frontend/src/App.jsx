@@ -16,6 +16,7 @@ import ProtectedRoute from './utils/ProtectedRoute.jsx'
 import Notification from './Component/Notification.jsx'
 import AuthInitializer from './utils/AuthInitializer.jsx'
 import Chatpage from './page/Chatpage.jsx'
+import History from './page/History.jsx'
 
 function App() {
   return (
@@ -35,6 +36,14 @@ const appRouter = createBrowserRouter([
     path: '/',
     element: <App />,
     children: [
+      {
+        path: '/history',
+        element: (
+          <ProtectedRoute>
+            <History />
+          </ProtectedRoute>
+        ),
+      },
       {
         index: true,
         element: <Dummy />
