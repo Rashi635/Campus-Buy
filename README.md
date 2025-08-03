@@ -48,10 +48,10 @@ Ankush
 
    home page
    1-images ko sahi karna ek arrow dalna ->(done)
-   2-contact seller mai whatapp no add karna and whatapp par redirect karna
+   2-contact seller mai whatapp no add karna and whatapp par redirect karna(done)
    2- filter otions (low to high and text based)(done)
    4- delete button(done)
-   5-contact seller par click karne se seller ki profile show ho(change it ---product par seller ka nam aur branch show ho bss)
+   5-contact seller par click karne se seller ki profile show ho(change it ---product par seller ka nam aur branch show ho bss)(done)
    
    sell page
    1-resirt only image ansd throw error to other file  (done)
@@ -59,7 +59,7 @@ Ankush
    3-cursor-pointer (done)
    
    chat page
-   1- profile+show the name of the current looged user who type text+ number
+   1- profile+show the name of the current looged user who type text+ number(done)
 
    feeback page
    1-submit feeback par click karne se btn unlick ho jaye (done)
