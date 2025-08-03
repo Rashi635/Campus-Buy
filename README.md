@@ -47,23 +47,23 @@ Ankush
    1-resend option after 1 min
 
    home page
-   1-images ko sahi karna ek arrow dalna ->
+   1-images ko sahi karna ek arrow dalna ->(done)
    2-contact seller mai whatapp no add karna and whatapp par redirect karna
-   2- filter otions (low to high and text based)
-   4- delete button
+   2- filter otions (low to high and text based)(done)
+   4- delete button(done)
    5-contact seller par click karne se seller ki profile show ho
    sell page
-   1-resirt only image ansd throw error to other file
-   2- when product is listed completely then redirect to home
-   3-cursor-pointer
+   1-resirt only image ansd throw error to other file  (done)
+   2- when product is listed completely then redirect to home (done)
+   3-cursor-pointer (done)
    
    chat page
    1- profile+show the name of the current looged user who type text+ number
 
    feeback page
-   1-submit feeback par click karne se btn unlick ho jaye
+   1-submit feeback par click karne se btn unlick ho jaye (done)
 
    profile
-   1-fix karna (readbale )
-   2- whatappno show _ additable
+   1-fix karna (readbale )     (done)
+   2- whatappno show _ additable (done)
    
