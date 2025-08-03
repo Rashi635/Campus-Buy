@@ -4,22 +4,22 @@ after render check eye option
 gloabally- ui consistent +responsive +same color pannel + all devices
     //
     dummy page
-    1-logo change and name
+    1-logo change and name ->(DONE)
     2-images background same
     3-banner par vdo(hold)
     4-get started + images par click karne se top se page open hona chaiye
-    5-change the floting image + its content
-    6- save all static images to clooudnary and save
-    7-change logo usl acc to login logout
+    5-change the floating image + its content->(DONE)
+    6- save all static images to clooudnary and save ->(DONE)
+    7-change logo usl acc to login logout->(DONE)
     //
-    login page
-    1-change image
-    2-login button cursor-pointer and onlick clour change and unclicable
-    3- after successfull login remove alert and show message same as feedback
-    4-forget password
+    login page------(DONE)
+    1-change image ->(DONE)
+    2-login button cursor-pointer and onlick clour change and unclicable->(DONE)
+    3- after successfull login remove alert and show message same as feedback->(DONE)
+    4-forget password ->(DONE) button added now backend integration left
     //
-    register page
-      1-sign up button cursor-pointer and onlick clour change and unclicable
+    register page->(DONE)
+      1-sign up button cursor-pointer and onlick clour change and unclicable->(DONE)
      //
      otp page
      1-change div size
