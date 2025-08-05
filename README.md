@@ -5,7 +5,7 @@ gloabally- ui consistent +responsive +same color pannel + all devices
     //
     dummy page
     1-logo change and name ->(DONE)
-    2-images background same
+    2-images background same->(X images not requred plan cancelled)
     3-banner par vdo(hold)
     4-get started + images par click karne se top se page open hona chaiye
     5-change the floating image + its content->(DONE)
@@ -22,7 +22,7 @@ gloabally- ui consistent +responsive +same color pannel + all devices
       1-sign up button cursor-pointer and onlick clour change and unclicable->(DONE)
      //
      otp page
-     1-change div size
+     1-change div size->(DONE)
     //
     home page
     1- header section mai mssg icon ka size chota karna+change
