@@ -23,7 +23,10 @@ gloabally- ui consistent +responsive +same color pannel + all devices
      //
      otp page
      1-change div size->(DONE)
-    //
+     pl.review
+     2-Changed the text->(DONE)
+     3-Replaced the alets and console things removed->(DONE)
+    //Part-2
     home page
     1- header section mai mssg icon ka size chota karna+change
     2- remove buy and sell market place
