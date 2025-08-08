@@ -107,15 +107,7 @@ function ListProductForm() {
   };
 
   return (
-    <motion.div
-      className="min-h-screen overflow-hidden"
-      style={{
-        background: "linear-gradient(135deg, #e0e7ff 0%, #f0fdfa 50%, #f3e8ff 100%)",
-      }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
-    >
+    <section className="bg-gradient-to-b from-[#fcfdfd] via-[#fffbee] to-[#f7f9ff] min-h-screen">
       <HomeHeader />
       <motion.form
         onSubmit={handleSubmit}
@@ -351,7 +343,7 @@ function ListProductForm() {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </section>
   );
 }
 

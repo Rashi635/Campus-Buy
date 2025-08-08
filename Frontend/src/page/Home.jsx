@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 import io from "socket.io-client";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -28,13 +28,20 @@ function Home() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [productToDelete, setProductToDelete] = useState(null);
   const { isAuthenticated, user, token } = useAuth();
-  
+
   // Filter states
   const [filteredProducts, setFilteredProducts] = useState([]);
-  const [priceSort, setPriceSort] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
+  const [priceSort, setPriceSort] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
 
-  const categories = ['All', 'Electronics', 'Furniture', 'Books', 'Fashion', 'Vehicles'];
+  const categories = [
+    "All",
+    "Electronics",
+    "Furniture",
+    "Books",
+    "Fashion",
+    "Vehicles",
+  ];
 
   // Function to show delete confirmation dialog
   const showDeleteConfirmation = (product) => {
@@ -53,17 +60,22 @@ function Home() {
     let filtered = [...products];
 
     // Category filter
-    if (selectedCategory && selectedCategory !== 'All') {
-      filtered = filtered.filter(product => 
-        product.category?.toLowerCase() === selectedCategory.toLowerCase()
+    if (selectedCategory && selectedCategory !== "All") {
+      filtered = filtered.filter(
+        (product) =>
+          product.category?.toLowerCase() === selectedCategory.toLowerCase()
       );
     }
 
     // Price sorting
-    if (priceSort === 'low-to-high') {
-      filtered = filtered.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
-    } else if (priceSort === 'high-to-low') {
-      filtered = filtered.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
+    if (priceSort === "low-to-high") {
+      filtered = filtered.sort(
+        (a, b) => parseFloat(a.price) - parseFloat(b.price)
+      );
+    } else if (priceSort === "high-to-low") {
+      filtered = filtered.sort(
+        (a, b) => parseFloat(b.price) - parseFloat(a.price)
+      );
     }
 
     setFilteredProducts(filtered);
@@ -84,113 +96,135 @@ function Home() {
   };
 
   const clearFilters = () => {
-    setSelectedCategory('');
-    setPriceSort('');
+    setSelectedCategory("");
+    setPriceSort("");
   };
 
   // Function to handle product deletion
   const handleDeleteProduct = async () => {
     if (!productToDelete || !isAuthenticated || !token) {
-      dispatch(addNotification({
-        type: "error",
-        message: "You must be logged in to delete a product"
-      }));
+      dispatch(
+        addNotification({
+          type: "error",
+          message: "You must be logged in to delete a product",
+        })
+      );
       return;
     }
 
     try {
-        // Ensure we have a valid product ID
-        if (!productToDelete._id || typeof productToDelete._id !== 'string') {
-          console.error("Invalid product ID:", productToDelete._id);
-          dispatch(addNotification({
+      // Ensure we have a valid product ID
+      if (!productToDelete._id || typeof productToDelete._id !== "string") {
+        console.error("Invalid product ID:", productToDelete._id);
+        dispatch(
+          addNotification({
             type: "error",
-            message: "Invalid product ID"
-          }));
-          setProductToDelete(null);
-          return;
-        }
-        
-        // Add network error handling with timeout
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
-      
+            message: "Invalid product ID",
+          })
+        );
+        setProductToDelete(null);
+        return;
+      }
+
+      // Add network error handling with timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
       const productId = productToDelete._id.trim();
       console.log("Deleting product:", productId);
       console.log("Product object:", JSON.stringify(productToDelete));
       console.log("Using token:", token.substring(0, 10) + "...");
-      
+
       // Try using the API_BASE_URL constant instead of hardcoded URL
       const apiUrl = "http://localhost:5000/api/product/" + productId;
       console.log("API URL:", apiUrl);
-      
-      dispatch(addNotification({
-        type: "info",
-        message: "Attempting to delete product..."
-      }));
-      
+
+      dispatch(
+        addNotification({
+          type: "info",
+          message: "Attempting to delete product...",
+        })
+      );
+
       // Get the latest token
       const currentToken = getAuthToken();
-      
+
       if (!currentToken) {
-        dispatch(addNotification({
-          type: "error",
-          message: "Authentication token not found. Please log in again."
-        }));
+        dispatch(
+          addNotification({
+            type: "error",
+            message: "Authentication token not found. Please log in again.",
+          })
+        );
         setProductToDelete(null);
         return;
       }
-      
-      console.log("Using token for delete:", currentToken.substring(0, 10) + "...");
-      
+
+      console.log(
+        "Using token for delete:",
+        currentToken.substring(0, 10) + "..."
+      );
+
       // Log the full request details for debugging
       console.log("Making DELETE request to:", apiUrl);
       console.log("With headers:", {
-        "Authorization": `Bearer ${currentToken.substring(0, 10)}...`,
-        "Content-Type": "application/json"
+        Authorization: `Bearer ${currentToken.substring(0, 10)}...`,
+        "Content-Type": "application/json",
       });
-      
+
       const response = await fetch(apiUrl, {
         method: "DELETE",
         headers: {
-          "Authorization": `Bearer ${currentToken}`,
-          "Content-Type": "application/json"
+          Authorization: `Bearer ${currentToken}`,
+          "Content-Type": "application/json",
         },
-        credentials: 'include',
-        mode: 'cors', // Explicitly set CORS mode
-        cache: 'no-cache', // Prevent caching issues
-        signal: controller.signal // Add abort controller signal
+        credentials: "include",
+        mode: "cors", // Explicitly set CORS mode
+        cache: "no-cache", // Prevent caching issues
+        signal: controller.signal, // Add abort controller signal
       });
-      
+
       console.log("Response status:", response.status);
-      console.log("Response headers:", Object.fromEntries([...response.headers]));
-      
+      console.log(
+        "Response headers:",
+        Object.fromEntries([...response.headers])
+      );
+
       // Try to get the response text first to see what's being returned
       const responseText = await response.text();
       console.log("Response text:", responseText);
-      
+
       // Handle different response statuses
       if (response.status === 401) {
         console.error("Authentication error: Token may be expired");
-        dispatch(addNotification({
-          type: "error",
-          message: "Your session has expired. Please log in again."
-        }));
+        dispatch(
+          addNotification({
+            type: "error",
+            message: "Your session has expired. Please log in again.",
+          })
+        );
         setProductToDelete(null);
         return;
       } else if (response.status === 403) {
-        console.error("Authorization error: Not allowed to delete this product");
-        dispatch(addNotification({
-          type: "error",
-          message: "You don't have permission to delete this product"
-        }));
+        console.error(
+          "Authorization error: Not allowed to delete this product"
+        );
+        dispatch(
+          addNotification({
+            type: "error",
+            message: "You don't have permission to delete this product",
+          })
+        );
         setProductToDelete(null);
         return;
       } else if (response.status === 404) {
         console.error("Product not found");
-        dispatch(addNotification({
-          type: "error",
-          message: "Product not found or already deleted"
-        }));
+        dispatch(
+          addNotification({
+            type: "error",
+            message: "Product not found or already deleted",
+          })
+        );
         setProductToDelete(null);
         return;
       } else if (!response.ok) {
@@ -203,87 +237,99 @@ function Home() {
           // If parsing fails, use the text directly
           errorMessage = responseText || errorMessage;
         }
-        console.error("Delete error details:", { status: response.status, text: responseText });
+        console.error("Delete error details:", {
+          status: response.status,
+          text: responseText,
+        });
         throw new Error(errorMessage);
       }
 
       // Clear the timeout since request completed successfully
       if (timeoutId) clearTimeout(timeoutId);
-      
+
       // Product deleted successfully
       console.log("Product deleted successfully");
-      dispatch(addNotification({
-        type: "success",
-        message: "Product deleted successfully"
-      }));
-      
+      dispatch(
+        addNotification({
+          type: "success",
+          message: "Product deleted successfully",
+        })
+      );
+
       // Remove product from Redux store
       dispatch(removeProduct(productId));
-      
+
       // Emit socket event for real-time updates
       socket.emit("delete_product", productId);
-      
+
       // Close the confirmation dialog
       setProductToDelete(null);
     } catch (error) {
       console.error("Error deleting product:", error);
-      
+
       // Clear the timeout if it exists
       if (timeoutId) clearTimeout(timeoutId);
-      
+
       // Handle specific network errors
-      if (error.name === 'AbortError') {
-        dispatch(addNotification({
-          type: "error",
-          message: "Request timed out. Please check your internet connection and try again."
-        }));
-      } else if (error.message === 'Failed to fetch') {
-        dispatch(addNotification({
-          type: "error",
-          message: "Network error. Please check your internet connection and try again."
-        }));
+      if (error.name === "AbortError") {
+        dispatch(
+          addNotification({
+            type: "error",
+            message:
+              "Request timed out. Please check your internet connection and try again.",
+          })
+        );
+      } else if (error.message === "Failed to fetch") {
+        dispatch(
+          addNotification({
+            type: "error",
+            message:
+              "Network error. Please check your internet connection and try again.",
+          })
+        );
       } else {
-        dispatch(addNotification({
-          type: "error",
-          message: error.message || "Failed to delete product"
-        }));
+        dispatch(
+          addNotification({
+            type: "error",
+            message: error.message || "Failed to delete product",
+          })
+        );
       }
-      
+
       // Close the confirmation dialog even on error
       setProductToDelete(null);
     }
   };
-  
-  // We're now importing getAuthToken directly from authUtils
 
+  // We're now importing getAuthToken directly from authUtils
 
   // Handle keyboard navigation for image preview
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!selectedImage) return;
-      
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
-        
+
         const totalImages = currentProductImages.length;
         if (totalImages <= 1) return;
-        
+
         let newIndex = currentImageIndex;
-        if (e.key === 'ArrowRight') {
+        if (e.key === "ArrowRight") {
           newIndex = (currentImageIndex + 1) % totalImages;
-        } else if (e.key === 'ArrowLeft') {
+        } else if (e.key === "ArrowLeft") {
           newIndex = (currentImageIndex - 1 + totalImages) % totalImages;
         }
-        
+
         setCurrentImageIndex(newIndex);
         setSelectedImage(currentProductImages[newIndex]);
-      } else if (e.key === 'Escape') {
+      } else if (e.key === "Escape") {
         setSelectedImage(null);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedImage, currentProductImages, currentImageIndex]);
 
   useEffect(() => {
@@ -330,8 +376,8 @@ function Home() {
 
   return (
     <>
+    <section className="bg-gradient-to-b from-[#fcfdfd] via-[#fffbee] to-[#f7f9ff] h-full">
       <HomeHeader />
-
       {/* Fullscreen Image Preview */}
       <AnimatePresence>
         {selectedImage && (
@@ -342,23 +388,24 @@ function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
                 e.stopPropagation();
                 e.preventDefault();
-                
+
                 const totalImages = currentProductImages.length;
                 if (totalImages <= 1) return;
-                
+
                 let newIndex = currentImageIndex;
-                if (e.key === 'ArrowRight') {
+                if (e.key === "ArrowRight") {
                   newIndex = (currentImageIndex + 1) % totalImages;
-                } else if (e.key === 'ArrowLeft') {
-                  newIndex = (currentImageIndex - 1 + totalImages) % totalImages;
+                } else if (e.key === "ArrowLeft") {
+                  newIndex =
+                    (currentImageIndex - 1 + totalImages) % totalImages;
                 }
-                
+
                 setCurrentImageIndex(newIndex);
                 setSelectedImage(currentProductImages[newIndex]);
-              } else if (e.key === 'Escape') {
+              } else if (e.key === "Escape") {
                 setSelectedImage(null);
               }
             }}
@@ -366,12 +413,13 @@ function Home() {
           >
             {/* Left Arrow Navigation */}
             {currentProductImages.length > 1 && (
-              <button 
+              <button
                 className="absolute left-4 bg-white bg-opacity-50 hover:bg-opacity-80 rounded-full p-2 text-black text-2xl z-10 focus:outline-none"
                 onClick={(e) => {
                   e.stopPropagation();
                   const totalImages = currentProductImages.length;
-                  const newIndex = (currentImageIndex - 1 + totalImages) % totalImages;
+                  const newIndex =
+                    (currentImageIndex - 1 + totalImages) % totalImages;
                   setCurrentImageIndex(newIndex);
                   setSelectedImage(currentProductImages[newIndex]);
                 }}
@@ -379,7 +427,7 @@ function Home() {
                 ←
               </button>
             )}
-            
+
             <motion.img
               src={selectedImage}
               alt="preview"
@@ -389,10 +437,10 @@ function Home() {
               exit={{ scale: 0.8, opacity: 0 }}
               transition={{ duration: 0.3 }}
             />
-            
+
             {/* Right Arrow Navigation */}
             {currentProductImages.length > 1 && (
-              <button 
+              <button
                 className="absolute right-4 bg-white bg-opacity-50 hover:bg-opacity-80 rounded-full p-2 text-black text-2xl z-10 focus:outline-none"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -405,7 +453,7 @@ function Home() {
                 →
               </button>
             )}
-            
+
             {/* Image Counter */}
             {currentProductImages.length > 1 && (
               <div className="absolute bottom-4 bg-black bg-opacity-50 px-3 py-1 rounded-full text-white text-sm">
@@ -419,22 +467,35 @@ function Home() {
       {/* Product List */}
       <motion.div
         className="min-h-screen px-3 sm:px-4 py-4 pb-20 sm:pb-28"
-        style={{
-          background:
-            "linear-gradient(135deg, #e0e7ff 0%, #f0fdfa 50%, #f3e8ff 100%)",
-        }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6 }}
       >
-        <motion.h1
-          className="text-center text-xl sm:text-2xl font-bold text-indigo-700 mb-4 sm:mb-6 flex items-center justify-center"
-          initial={{ y: -30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5 }}
+        
+        {/* main header is here */}
+        <motion.div
+          className="flex items-center justify-center gap-1 sm:gap-3"
+          initial={{ scale: 0.95, opacity: 0 }}
+          animate={{
+            scale: [0.95, 1.02, 1],
+            opacity: 1,
+            y: [0, -4, 0],
+          }}
+          transition={{
+            scale: { duration: 0.4 },
+            y: { repeat: Infinity, duration: 1.2, ease: "easeInOut" },
+            opacity: { duration: 0.4 },
+          }}
         >
-          <span className="mr-2"></span> Buy & Sell Marketplace
-        </motion.h1>
+
+          <motion.h1
+            className="font-bold text-blue-900 tracking-wide p-6"
+            whileHover={{ scale: 1.1 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          >
+            🛍️ NIT KKR Buy & Sell
+          </motion.h1>
+        </motion.div>
 
         {/* Filter Controls */}
         <motion.div
@@ -446,15 +507,18 @@ function Home() {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center">
             {/* Category Filter */}
             <div className="flex flex-wrap gap-2">
-              <span className="text-sm font-medium text-gray-700">Category:</span>
+              <span className="text-sm font-medium text-gray-700">
+                Category:
+              </span>
               {categories.map((category) => (
                 <motion.button
                   key={category}
                   onClick={() => handleCategoryFilter(category)}
                   className={`px-3 py-1 rounded-full text-xs sm:text-sm font-medium transition-colors ${
-                    selectedCategory === category || (category === 'All' && !selectedCategory)
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    selectedCategory === category ||
+                    (category === "All" && !selectedCategory)
+                      ? "bg-indigo-600 text-white"
+                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
                   }`}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -698,8 +762,11 @@ function Home() {
                   <div className="flex justify-between items-center mt-1 sm:mt-2">
                     <div className="flex items-center gap-2">
                       {/* Seller Display Picture */}
-                      <img 
-                        src={product.user?.profileImage || "https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png"}
+                      <img
+                        src={
+                          product.user?.profileImage ||
+                          "https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png"
+                        }
                         alt={product.user?.name || "Seller"}
                         className="w-8 h-8 rounded-full object-cover border border-gray-300"
                       />
@@ -722,7 +789,7 @@ function Home() {
                         </motion.div>
                       </div>
                     </div>
-                    
+
                     <div className="flex gap-2">
                       <motion.button
                         className="text-indigo-600 text-[10px] sm:text-xs hover:underline font-medium"
@@ -731,27 +798,40 @@ function Home() {
                           const whatsappNumber = product.user?.whatsapp;
                           if (whatsappNumber) {
                             // Remove any non-numeric characters and ensure it starts with country code
-                            const cleanNumber = whatsappNumber.replace(/[^0-9]/g, '');
-                            const message = encodeURIComponent(`Hi! I'm interested in your product: ${product.title}`);
-                            window.open(`https://wa.me/${cleanNumber}?text=${message}`, '_blank');
+                            const cleanNumber = whatsappNumber.replace(
+                              /[^0-9]/g,
+                              ""
+                            );
+                            const message = encodeURIComponent(
+                              `Hi! I'm interested in your product: ${product.title}`
+                            );
+                            window.open(
+                              `https://wa.me/${cleanNumber}?text=${message}`,
+                              "_blank"
+                            );
                           } else {
-                            alert('Seller has not provided WhatsApp contact information');
+                            alert(
+                              "Seller has not provided WhatsApp contact information"
+                            );
                           }
                         }}
                       >
                         Contact
                       </motion.button>
-                      
+
                       {/* Delete button - only visible to the product owner */}
-                      {isAuthenticated && user && product.user && user._id === product.user._id && (
-                        <motion.button
-                          className="text-red-600 text-[10px] sm:text-xs hover:underline font-medium"
-                          whileHover={{ scale: 1.05, color: "#dc2626" }}
-                          onClick={() => showDeleteConfirmation(product)}
-                        >
-                          Delete
-                        </motion.button>
-                      )}
+                      {isAuthenticated &&
+                        user &&
+                        product.user &&
+                        user._id === product.user._id && (
+                          <motion.button
+                            className="text-red-600 text-[10px] sm:text-xs hover:underline font-medium"
+                            whileHover={{ scale: 1.05, color: "#dc2626" }}
+                            onClick={() => showDeleteConfirmation(product)}
+                          >
+                            Delete
+                          </motion.button>
+                        )}
                     </div>
                   </div>
                 </div>
@@ -781,7 +861,9 @@ function Home() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg shadow-lg max-w-md w-full">
             <h3 className="text-xl font-semibold mb-4">Confirm Deletion</h3>
-            <p className="mb-6">Are you sure you want to delete this product?</p>
+            <p className="mb-6">
+              Are you sure you want to delete this product?
+            </p>
             <div className="flex justify-end space-x-3">
               <button
                 className="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400"
@@ -797,8 +879,10 @@ function Home() {
               </button>
             </div>
           </div>
+
         </div>
       )}
+      </section>
     </>
   );
 }

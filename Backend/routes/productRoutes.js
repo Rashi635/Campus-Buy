@@ -12,6 +12,17 @@ const upload = multer({ storage });
 // @route   GET /api/product/all
 // Update the population to include profileImage and branch
 // Add this to your /all endpoint
+// GET all products for logged-in user
+router.get("/user", authMiddleware, async (req, res) => {
+  try {
+    const products = await Product.find({ user: req.user._id }).sort({ createdAt: -1 });
+    res.json(products);
+  } catch (err) {
+    console.error("Error fetching user products:", err);
+    res.status(500).json({ error: "Failed to fetch products" });
+  }
+});
+
 router.get("/all", async (req, res) => {
   try {
     const products = await Product.find()
