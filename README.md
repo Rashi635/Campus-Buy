@@ -1,7 +1,7 @@
 Pratik
 
 after render check eye option
-gloabally- ui consistent +responsive +same color pannel + all devices
+gloabally- ui consistent +responsive +same color pannel + all devices ->(DONE)
     //
     dummy page
     1-logo change and name ->(DONE)
@@ -28,19 +28,21 @@ gloabally- ui consistent +responsive +same color pannel + all devices
      3-Replaced the alets and console things removed->(DONE)
     //Part-2
     home page
-    1- header section mai mssg icon ka size chota karna+change
-    2- remove buy and sell market place
-    3- maan hu tu bg image dhek lio 
-    4-filter apne hisabh se badiya bana lio
+    1- header section mai mssg icon ka size chota karna+change->(DONE)
+    2- remove buy and sell market place->(DONE)
+    3- maan hu tu bg image dhek lio ->(DONE)
+    4-filter apne hisabh se badiya bana lio->(DONE)
     //
-    adjust chat box according to header
+    adjust chat box according to header->(DONE)
     //feeback
-    1-change placeholder and text
-    2-change rating
+    1-change placeholder and text->(DONE)
+    2-change rating->(DONE)
     //
     profile
-    1- set box
-    2- adjust page
+    1- set box->(DONE)
+    2- adjust page->(DONE)
+//history
+history show nhi kr rha tha ->(DONE)
     
 Ankush
    login page
