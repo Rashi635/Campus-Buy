@@ -73,7 +73,7 @@ function History() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-100">
+       <section className="bg-gradient-to-b from-[#fcfdfd] via-[#fffbee] to-[#f7f9ff] min-h-screen">
             <HomeHeader />
             <div className="container mx-auto px-4 py-8">
                 <h1 className="text-3xl font-bold text-gray-800 mb-8">My Listed Products</h1>
@@ -155,7 +155,7 @@ function History() {
                     </>
                 )}
             </div>
-        </div>
+        </section>
     );
 }
 

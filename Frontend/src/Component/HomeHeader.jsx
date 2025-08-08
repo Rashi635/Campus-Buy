@@ -2,10 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Chatpage from "../page/Chatpage";
-import chat from "../assets/chat.png";
-import logoIMG from "../assets/LogoIMG.png";
+import chat from "../assets/chatLogo.png";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiLogOut } from "react-icons/fi";
+import { FiLogOut, FiMenu } from "react-icons/fi"; // Added FiMenu
 
 const HomeHeader = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -79,110 +78,53 @@ const HomeHeader = () => {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
     >
+      {/* Left: Logo */}
       <div className="flex items-center gap-2 sm:gap-4">
         <motion.a
-          href="/"
+          href="/home"
           className="flex items-center"
           whileHover={{ scale: 1.05 }}
           transition={{ type: "spring", stiffness: 300 }}
         >
           <motion.img
-            src={logoIMG}
+            src="https://res.cloudinary.com/dzkprawxw/image/upload/v1754247101/final_logo_z1ncld.png"
             alt="Logo"
-            className="w-22 h-22 rounded-full object-cover"
+            className="w-14 h-14 rounded-full object-cover"
             whileHover={{ rotate: [0, 10, -10, 0] }}
             transition={{ duration: 0.6 }}
           />
         </motion.a>
-
-        <motion.div
-          className="flex items-center justify-center gap-1 sm:gap-3"
-          initial={{ scale: 0.95, opacity: 0 }}
-          animate={{
-            scale: [0.95, 1.02, 1],
-            opacity: 1,
-            y: [0, -4, 0],
-          }}
-          transition={{
-            scale: { duration: 0.4 },
-            y: { repeat: Infinity, duration: 1.2, ease: "easeInOut" },
-            opacity: { duration: 0.4 },
-          }}
-        >
-          <motion.h1
-            className="text-base font-bold text-blue-900 block sm:hidden"
-            whileHover={{ scale: 1.1 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            🛍️ NIT KKR B&S
-          </motion.h1>
-
-          <motion.h1
-            className="ml-64 hidden sm:block text-lg sm:text-2xl md:text-3xl font-bold text-blue-900 tracking-wide"
-            whileHover={{ scale: 1.1 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            🛍️ NIT KKR Buy & Sell
-          </motion.h1>
-        </motion.div>
       </div>
 
-      <div className="md:hidden flex items-center">
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="text-indigo-700 p-2 focus:outline-none"
-        >
-          <motion.svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            initial={{ rotate: 0 }}
-            animate={{ rotate: mobileMenuOpen ? 90 : 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            {mobileMenuOpen ? (
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            ) : (
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            )}
-          </motion.svg>
-        </button>
-      </div>
-
-      <nav className="hidden md:flex items-center space-x-6 text-sm font-medium relative">
-        {navItems.map((item, index) => (
-          <motion.div
-            key={index}
-            whileHover={{ scale: 1.1 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            <NavLink
-              to={item.path}
-              className={({ isActive }) =>
-                `transition duration-200 px-3 py-1 rounded-full ${
-                  isActive
-                    ? "bg-indigo-600 text-white"
-                    : "text-indigo-700 hover:bg-indigo-100"
-                }`
-              }
+      {/* Center: Nav Items (hidden on mobile) */}
+      <nav className="hidden md:flex flex-1 justify-center items-center">
+        <div className="flex items-center space-x-6 text-sm font-medium">
+          {navItems.map((item, index) => (
+            <motion.div
+              key={index}
+              whileHover={{ scale: 1.1 }}
+              transition={{ type: "spring", stiffness: 300 }}
             >
-              {item.name}
-            </NavLink>
-          </motion.div>
-        ))}
+              <NavLink
+                to={item.path}
+                className={({ isActive }) =>
+                  `transition duration-200 px-4 py-2 rounded-full ${
+                    isActive
+                      ? "text-shadow-black bg-indigo-100 hover:bg-indigo-500 hover:text-white"
+                      : "text-shadow-black bg-indigo-100 hover:bg-indigo-500 hover:text-white"
+                  }`
+                }
+              >
+                {item.name}
+              </NavLink>
+            </motion.div>
+          ))}
+        </div>
+      </nav>
 
+      {/* Right: Chat & Profile */}
+      <div className="flex items-center gap-5">
+        {/* Chat */}
         <div className="relative" ref={chatDropdownRef}>
           <div
             className="w-10 cursor-pointer"
@@ -193,6 +135,7 @@ const HomeHeader = () => {
               alt="Chat"
               whileHover={{ scale: 1.1 }}
               transition={{ duration: 0.2 }}
+              className="w-8 h-8"
             />
           </div>
           <AnimatePresence>
@@ -215,6 +158,7 @@ const HomeHeader = () => {
           </AnimatePresence>
         </div>
 
+        {/* Profile */}
         <div className="relative" ref={dropdownRef}>
           <motion.div
             className="w-9 h-9 rounded-full overflow-hidden border-2 border-indigo-500 cursor-pointer"
@@ -232,7 +176,6 @@ const HomeHeader = () => {
               }}
             />
           </motion.div>
-
           <AnimatePresence>
             {dropdownOpen && (
               <motion.div
@@ -252,56 +195,61 @@ const HomeHeader = () => {
                   onClick={handleLogout}
                   className="block w-full text-left px-4 py-2 text-sm hover:bg-indigo-50"
                 >
-                <div className="flex items-center gap-2 text-black cursor-pointer hover:text-red-800">
-                  <FiLogOut className="text-xl text-red-600" />
-                  <span className="text-base font-medium">Logout</span>
-                </div>
+                  <div className="flex items-center gap-2 text-black cursor-pointer hover:text-red-800">
+                    <FiLogOut className="text-xl text-red-600" />
+                    <span className="text-base font-medium">Logout</span>
+                  </div>
                 </button>
-
-                
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-      </nav>
 
-      {mobileMenuOpen && (
-        <div
-          ref={mobileMenuRef}
-          className="md:hidden fixed inset-0 z-40 bg-white bg-opacity-95 flex flex-col pt-16 px-4 pb-6 shadow-lg"
+        {/* Hamburger menu for mobile */}
+        <button
+          className="md:hidden text-2xl text-indigo-700"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
-          <button
-            className="absolute top-4 right-4 text-indigo-700 text-2xl"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Close menu"
+          <FiMenu />
+        </button>
+      </div>
+
+      {/* Mobile menu overlay */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            ref={mobileMenuRef}
+            initial={{ opacity: 0, x: 100 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 100 }}
+            transition={{ duration: 0.3 }}
+            className="md:hidden fixed top-0 right-0 w-3/4 max-w-xs h-full bg-white shadow-lg z-50 p-6 flex flex-col gap-6"
           >
-            &#10005;
-          </button>
-          <nav className="flex flex-col gap-6 mt-8">
             {navItems.map((item, index) => (
               <NavLink
                 key={index}
                 to={item.path}
-                className="text-indigo-700 text-lg font-semibold transition duration-200 rounded-lg hover:bg-indigo-100 px-3 py-2"
+                className="bg-indigo-100 px-4 py-2 rounded-full text-sm font-medium hover:bg-indigo-500 hover:text-white transition"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item.name}
               </NavLink>
             ))}
             <button
-              className="text-indigo-700 text-lg font-semibold transition duration-200 rounded-lg hover:bg-indigo-100 px-3 py-2"
+              className="bg-indigo-100 px-4 py-2 rounded-full text-sm font-medium hover:bg-indigo-500 hover:text-white transition"
               onClick={() => {
                 handleLogout();
                 setMobileMenuOpen(false);
               }}
-            ><div className="flex items-center gap-2 text-black cursor-pointer hover:text-red-800">
-                  <FiLogOut className="text-xl text-red-600" />
-                  <span className="text-base font-medium">Logout</span>
-                </div>
+            >
+              <div className="flex items-center gap-2 text-black cursor-pointer hover:text-red-800">
+                <FiLogOut className="text-xl text-red-600" />
+                <span className="text-base font-medium">Logout</span>
+              </div>
             </button>
-          </nav>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.header>
   );
 };

@@ -17,6 +17,7 @@ import Notification from './Component/Notification.jsx'
 import AuthInitializer from './utils/AuthInitializer.jsx'
 import Chatpage from './page/Chatpage.jsx'
 import History from './page/History.jsx'
+import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
   return (
